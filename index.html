@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorateur d’analyse réflexive</title>
+<meta name="claude:search" content="Application interactive qui explore un article de philosophie des sciences sur l’analyse réflexive. On y fait tourner un cube 3D de trois dichotomies pour placer des technologies d’IA et mesurer leurs distances, on suit la figure des quatre processus pas à pas, on analyse des expressions des langages ME et CA. Fond prune sombre, traits rose, bleu ciel et citron, comme une planche d’atlas de concepts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%231a0f1f%27/%3E%3Cpath d=%27M8 11l8-4 8 4v10l-8 4-8-4z%27 fill=%27none%27 stroke=%27%23ff8fa3%27 stroke-width=%272%27/%3E%3Cpath d=%27M8 11l8 4 8-4M16 15v10%27 fill=%27none%27 stroke=%27%237cc4ff%27 stroke-width=%272%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#cube">Des controverses aux structures</a>
+    <p class="src">D’après P. S. Rosenbloom, <a href="https://arxiv.org/abs/2611.38269">arXiv 2611.38269</a></p>
+  </div>
+  <nav class="tabs scroll" aria-label="Vues">
+    <a href="#cube">Le cube</a>
+    <a href="#reflexive">Analyse réflexive</a>
+    <a href="#essentielle">Essentielle</a>
+    <a href="#evaluative">Évaluative</a>
+    <a href="#relationnelle">Relationnelle</a>
+    <a href="#etude">Étude de cas</a>
+  </nav>
+</header>
+
+<main>
+<!-- ============ LE CUBE ============ -->
+<section id="v-cube" class="view" hidden>
+  <div class="band head">
+    <h1>Trois dichotomies, huit lieux pour situer chaque technologie</h1>
+    <p class="lede">L’analyse dichotomique ramène 88 dichotomies de l’IA et des sciences cognitives à trois dichotomies centrales. En les croisant, on obtient une carte à huit lieux où ranger les technologies ; la distance de Manhattan compte les dichotomies qui les séparent.</p>
+  </div>
+  <div class="band work">
+    <div class="cube-grid">
+      <div class="cube-stage">
+        <div class="fig cube-fig"><svg id="cube-svg" tabindex="0" role="img" aria-label="Cube des trois dichotomies centrales. Glisser pour tourner, flèches du clavier aussi."></svg></div>
+        <div class="fig-bar">
+          <p class="note">Glissez pour tourner, touchez un coin pour l’inspecter.</p>
+          <button type="button" class="btn btn-s" id="cube-reset">Recentrer</button>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h2 class="h3">Dichotomies croisées</h2>
+          <div class="dims" id="dim-toggles"></div>
+          <p class="note" id="dim-count"></p>
+        </div>
+        <div class="card">
+          <h2 class="h3">Distance entre deux technologies</h2>
+          <div class="pair">
+            <label class="field"><span>A</span><select id="dist-a"></select></label>
+            <label class="field"><span>B</span><select id="dist-b"></select></label>
+          </div>
+          <div id="dist-out"></div>
+        </div>
+        <div class="card">
+          <h2 class="h3">Régions et systèmes</h2>
+          <div class="presets" id="reg-presets">
+            <button type="button" class="btn btn-s" data-r1="cm" data-r2="az">Modèle commun et AlphaZero</button>
+            <button type="button" class="btn btn-s" data-r1="explicit" data-r2="implicit">Explicite et implicite</button>
+            <button type="button" class="btn btn-s" data-r1="" data-r2="">Effacer</button>
+          </div>
+          <div class="pair">
+            <label class="field"><span>Région</span><select id="reg-a"></select></label>
+            <label class="field"><span>Comparer à</span><select id="reg-b"></select></label>
+          </div>
+          <div id="reg-out"></div>
+        </div>
+        <div class="card" id="cube-inspect" aria-live="polite"></div>
+      </aside>
+    </div>
+  </div>
+  <div class="band">
+    <div class="sec-head">
+      <h2>Les huit lieux</h2>
+      <p>Sept technologies nommées au §3 occupent sept coins ; l’article n’en nomme aucune au coin symétrique, contrôlé, à métadonnées. Les technologies complexes se décomposent : l’analogie récupère ses analogues de façon symétrique, puis transpose de façon asymétrique. Ajoutez les vôtres : elles restent dans ce navigateur.</p>
+    </div>
+    <div class="locs" id="locs"></div>
+    <form class="card add" id="tech-form" autocomplete="off"></form>
+  </div>
+  <div class="band alt">
+    <div class="sec-head">
+      <h2>Trois ensembles, trois essences</h2>
+      <p>Chaque dichotomie centrale est l’essence d’un ensemble de dichotomies apparentées. Le long de chacune, des critères d’évaluation tirent en sens contraires, d’où les tentatives de l’enjamber pour avoir le meilleur des deux pôles.</p>
+    </div>
+    <div class="sets" id="dich-sets"></div>
+  </div>
+</section>
+
+<!-- ============ ANALYSE RÉFLEXIVE ============ -->
+<section id="v-reflexive" class="view" hidden>
+  <div class="band head">
+    <h1>Quatre processus, cinq cœurs : l’analyse réflexive</h1>
+    <p class="lede">La méthode réflexive enchaînait six étapes. L’article la redessine en quatre processus reliés par six liens, où se logent les cœurs des analyses essentielle, dichotomique, évaluative, relationnelle et de groupement. Choisissez un parcours pour voir l’information circuler.</p>
+  </div>
+  <div class="band work">
+    <div class="tabs-row" id="pw-tabs" role="group" aria-label="Parcours"></div>
+    <div class="refl-grid">
+      <div class="fig refl-fig"><svg id="fig1-svg" role="img" aria-label="Figure 1 : quatre processus en interaction et leurs cœurs analytiques"></svg></div>
+      <aside class="side">
+        <div class="card">
+          <div class="player">
+            <button type="button" class="btn" id="pw-prev">Précédent</button>
+            <button type="button" class="btn btn-main" id="pw-play" aria-pressed="false">Lecture</button>
+            <button type="button" class="btn" id="pw-next">Suivant</button>
+          </div>
+          <ol class="steps" id="pw-steps"></ol>
+          <p class="note" id="pw-cores"></p>
+        </div>
+        <div class="card" id="proc-detail"></div>
+      </aside>
+    </div>
+    <p class="note legend-line"><span class="sw-go"></span>point de départ possible <span class="sw-stop"></span>fin du pipeline · Touchez un processus pour le détailler.</p>
+  </div>
+  <div class="band">
+    <div class="sec-head">
+      <h2>Les cinq cœurs et leurs conditions d’application</h2>
+      <p>Isoler le cœur de chaque analyse permet de dire où elle pourrait servir au-delà de l’IA, des sciences cognitives et de l’informatique. L’analyse réflexive, elle, s’applique dès qu’un de ses cœurs s’applique, et reste ouverte à d’autres cœurs.</p>
+    </div>
+    <div class="scroll"><table class="tbl stack" id="cores-table"></table></div>
+  </div>
+  <div class="band alt">
+    <div class="sec-head">
+      <h2>Cinq structures, de la plus pauvre à la plus riche</h2>
+      <p>Les trois dernières renseignent sur la nature des controverses ; les deux dernières, aussi sur la structure des disciplines où elles naissent.</p>
+    </div>
+    <ol class="ladder">
+      <li><b>Ensembles</b><span>Des définitions extensionnelles, par les membres.</span><em>les 31 dichotomies de l’ensemble (a)symétrique</em></li>
+      <li><b>Hiérarchies</b><span>Ajoutent des relations de partie à tout.</span><em>les critères du langage CA : exactitude › précision</em></li>
+      <li><b>Traits nécessaires</b><span>Ce qui est commun aux membres : une part de définition intensionnelle.</span><em>les essences</em></li>
+      <li><b>Cartes</b><span>Situent les membres sur des dimensions, d’où similarités, différences et distances.</span><em>le cube, les espaces définitionnels, la carte dyadique</em></li>
+      <li><b>Langages</b><span>Plus souples que les cartes : des structures plus riches, moins ordonnées.</span><em>les langages ME et CA</em></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ ESSENTIELLE ============ -->
+<section id="v-essentielle" class="view" hidden>
+  <div class="band head">
+    <h1>Une essence consensuelle, un espace pour le reste</h1>
+    <p class="lede">L’analyse essentielle définit un concept controversé par une essence, consensus sur ce qui est nécessaire, et par un espace définitionnel qui cartographie les possibilités encore disputées. C’est une définition néoclassique : l’essence fait le squelette, l’espace la chair. Le but n’est pas une théorie des concepts humains, mais une définition utile à la science.</p>
+  </div>
+  <div class="band work">
+    <div class="ess-grid">
+      <div>
+        <h2 class="h2s">Le symbole : quatre aspects optionnels</h2>
+        <p class="sub">La controverse ne porte pas sur l’existence de ces aspects, mais sur leur nécessité pour un esprit. Activez-les pour situer une position ; l’espace accueille aussi les systèmes probabilistes et toutes sortes d’hybrides.</p>
+        <div class="flower" id="sym-flower">
+          <svg class="flower-lines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M150 150 L150 40 M150 150 L260 150 M150 150 L150 260 M150 150 L40 150"/></svg>
+          <div class="core-disc"><b>Symbole</b><span>atome ou marqueur</span><small>l’essence</small></div>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="card verdict" id="sym-verdict" aria-live="polite"></div>
+        <div class="presets" id="sym-presets"></div>
+      </aside>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="intel-grid">
+      <div>
+        <h2>L’intelligence : trois concepts sous un même mot</h2>
+        <p class="sub">Les définitions existantes ne parlent pas toutes de la même chose. Chaque niveau englobe le précédent ; l’adaptativité est proposée, à titre provisoire, comme essence commune. Un « espace d’intelligence » couvre les entités naturelles ou artificielles qui approchent ces essences sans les réaliser parfaitement.</p>
+        <div class="rings" id="intel-rings"></div>
+      </div>
+      <div class="card" id="intel-detail" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="two">
+      <div>
+        <h2>Essences dégagées</h2>
+        <p class="sub">Parce qu’elles visent un consensus sur le nécessaire, elles laissent de côté une part de la richesse des concepts et la renvoient à leur espace définitionnel.</p>
+        <div class="scroll"><table class="tbl stack" id="ess-table"></table></div>
+      </div>
+      <div>
+        <h2>Six façons d’obtenir une définition</h2>
+        <p class="sub">Inductives quand on cherche des conditions nécessaires dans des exemples ; déductives quand le concept naît d’un lieu de carte ou d’une expression d’un langage.</p>
+        <div class="scroll"><table class="tbl stack" id="app-table"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉVALUATIVE ============ -->
+<section id="v-evaluative" class="view" hidden>
+  <div class="band head">
+    <h1>Comparer sur tous les critères, pas seulement l’exactitude</h1>
+    <p class="lede">L’analyse évaluative compare les éléments d’un espace selon un éventail complet de critères. Le langage CA résume les avantages critériels d’une région de la carte : lettres pour les critères, exposants pour les doses (de 0 à 3 dans une carte 3D), indices pour les restrictions de portée. Les deux expressions ci-dessous sont celles de l’article.</p>
+  </div>
+  <div class="band work">
+    <div class="ca-inputs">
+      <div class="card ca-side r1">
+        <div class="ca-top"><span class="dot r1"></span><b id="ca-name-a"></b><select id="ca-a-preset" aria-label="Expression A prédéfinie"></select></div>
+        <textarea id="ca-a" rows="3" spellcheck="false" aria-label="Expression CA A"></textarea>
+        <div class="ca-render" id="ca-a-out" aria-live="polite"></div>
+      </div>
+      <button type="button" class="btn swap" id="ca-swap" aria-label="Échanger A et B">⇄</button>
+      <div class="card ca-side r2">
+        <div class="ca-top"><span class="dot r2"></span><b id="ca-name-b"></b><select id="ca-b-preset" aria-label="Expression B prédéfinie"></select></div>
+        <textarea id="ca-b" rows="3" spellcheck="false" aria-label="Expression CA B"></textarea>
+        <div class="ca-render" id="ca-b-out" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="ca-summary" id="ca-summary"></div>
+    <div class="ca-tools"><label class="check"><input type="checkbox" id="ca-diff"> Seulement les différences</label></div>
+    <div class="scroll"><table class="tbl stack ca-tbl">
+      <thead><tr><th>Critère</th><th class="num">A</th><th class="num">B</th><th>Doses, de 0 à 3</th><th>Avantage</th></tr></thead>
+      <tbody id="ca-rows"></tbody>
+    </table></div>
+    <p class="note">Selon l’article, ces écarts tiennent aux différences de couverture vues sur le cube, l’absence de capacité réflexive du Modèle commun pesant le plus ; mais les deux systèmes ont bien plus en commun qu’il n’y paraît.</p>
+  </div>
+  <div class="band alt">
+    <div class="two">
+      <div>
+        <h2>Lire la notation</h2>
+        <ul class="rules">
+          <li><code>IL<sup>3</sup></code> : sous-critère L de I, avec trois doses ; une capitale par niveau de la hiérarchie.</li>
+          <li><code>C(<i>1</i><sup>2</sup>, <i>n</i>)</code> : deux doses quand une seule solution est recherchée, une quand plusieurs solutions liées le sont.</li>
+          <li>Un critère absent compte zéro dose ; un critère sans chiffre en compte une.</li>
+          <li>Règle de comparaison de l’application : un critère non subdivisé vaut pour chacun des cas que l’autre expression distingue, ainsi <code>R<sup>3</sup></code> face à <code>R(<i>1c</i><sup>3</sup>, <i>1d</i><sup>2</sup>, <i>n</i><sup>2</sup>)</code>.</li>
+          <li>Saisie : collez le texte de l’article tel quel, ou écrivez <code>P^2</code> ou <code>P²</code>.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Critères de premier niveau</h2>
+        <ul class="crit" id="ca-top"></ul>
+        <p class="note">Les sous-critères que l’article n’explicite pas restent affichés par leur lettre, en grisé.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RELATIONNELLE ============ -->
+<section id="v-relationnelle" class="view" hidden>
+  <div class="band head">
+    <h1>Deux relations suffisent pour situer une discipline</h1>
+    <p class="lede">Le langage ME combine des domaines par l’implémentation « / », qui traverse les niveaux, et l’interaction « ↔ », « → », « ← », entre pairs d’un même niveau. S/C se lit « le social mis en œuvre par l’informatique » : l’intelligence artificielle.</p>
+  </div>
+  <div class="band work" id="me-work">
+    <div class="me-grid">
+      <div class="card me-in">
+        <label class="field"><span>Expression ME</span><input id="me-input" type="text" spellcheck="false" autocomplete="off" inputmode="text"></label>
+        <div class="palette" id="me-palette" aria-label="Insérer un symbole"></div>
+        <p class="note">Au clavier : <code>-&gt;</code>, <code>&lt;-</code>, <code>&lt;-&gt;</code>, <code>*</code> pour Δ, <code>Co</code> pour C.</p>
+        <dl class="facts" id="me-facts"></dl>
+      </div>
+      <div class="me-out">
+        <div class="me-tree scroll" id="me-tree" aria-live="polite"></div>
+        <p class="gloss" id="me-gloss"></p>
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="two">
+      <div>
+        <h2>Exemples de l’article</h2>
+        <ul class="exs" id="me-examples"></ul>
+      </div>
+      <div>
+        <h2>Hybrider les deux pôles d’une dichotomie</h2>
+        <p class="sub">Addition : un module par pôle. Réduction, duale de l’implémentation : un seul module, grâce à ce que les pôles ont en commun.</p>
+        <ul class="exs" id="me-hybrids"></ul>
+      </div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="sec-head row">
+      <div>
+        <h2>Où tracer la frontière d’une discipline ?</h2>
+        <p>L’article ne tranche pas la controverse, mais il systématise trois stratégies, de l’isolationnisme à l’ouverture totale.</p>
+      </div>
+      <label class="field narrow-field"><span>Discipline</span><select id="me-field"></select></label>
+    </div>
+    <div class="strats" id="me-strat"></div>
+    <div class="scroll"><table class="tbl stack" id="me-strat-table"></table></div>
+  </div>
+  <div class="band">
+    <div class="sec-head">
+      <h2>La carte dyadique</h2>
+      <p>Avec un domaine focal et une seule relation à la fois, le langage se réduit à une carte 2D : une dimension pour l’autre domaine, une pour le type de relation. Votre expression s’y range si elle est dyadique.</p>
+    </div>
+    <div class="scroll"><table class="tbl dyad" id="me-dyad"></table></div>
+  </div>
+</section>
+
+<!-- ============ ÉTUDE DE CAS ============ -->
+<section id="v-etude" class="view" hidden>
+  <div class="band head">
+    <h1>Procédural/déclaratif et implicite/explicite ne se recouvrent qu’au tiers</h1>
+    <p class="lede">Au §7, deux dichotomies épineuses passent du statut d’exemples à celui de sujets. L’analyse réflexive qui en résulte n’emploie que le cœur essentiel, mais traverse les quatre processus. <a href="#reflexive" data-pathway="etude">Voir ce parcours dans la figure 1</a>.</p>
+  </div>
+  <div class="band work">
+    <div class="case-grid">
+      <article class="card case-col">
+        <h2>Procédural / déclaratif</h2>
+        <p>Ses exemples opposent le comment au quoi : d’où une essence évidente, « comment / quoi ». Mais la mémoire, l’apprentissage et la programmation étaient déjà rangés sous (a)symétrique, plus directement computationnel : un réseau hétéroassociatif produit ce qui vient ensuite, un réseau autoassociatif complète le contenu manquant.</p>
+        <div class="presets" id="pd-choice" role="group" aria-label="Essence retenue">
+          <button type="button" class="btn" data-ess="how" aria-pressed="false">Essence : comment / quoi</button>
+          <button type="button" class="btn" data-ess="asym" aria-pressed="false">Essence : (a)symétrique</button>
+        </div>
+        <div id="pd-space" aria-live="polite"></div>
+      </article>
+      <article class="card case-col">
+        <h2>Implicite / explicite</h2>
+        <p>Un tableau plus confus : la dichotomie a été identifiée à quatre choses différentes.</p>
+        <table class="tbl map4">
+          <thead><tr><th>Usage dans la littérature</th><th>Dichotomie centrale</th></tr></thead>
+          <tbody>
+            <tr><td>mémoire procédurale / déclarative</td><td><span class="chip" style="--c:var(--ca)">(a)symétrique</span></td></tr>
+            <tr><td>récupération automatique / délibérée</td><td><span class="chip" style="--c:var(--cc)">(non) contrôlé</span></td></tr>
+            <tr><td>traitement neuronal / symbolique</td><td><span class="chip" style="--c:var(--cd)">(méta)données</span></td></tr>
+            <tr><td>mémoire inconsciente / consciente</td><td>les trois, via la conscience d’accès</td></tr>
+          </tbody>
+        </table>
+        <div class="fig case-fig"><svg id="case-svg" tabindex="0" role="img" aria-label="Cube : seul le coin symétrique, contrôlé, données est explicite"></svg></div>
+        <p><b>Essence.</b> Explicite exige symétrique, contrôlé et données ; implicite est sa négation : asymétrique, ou non contrôlé, ou à métadonnées. Dans le Modèle commun, seule la mémoire de travail réunit ces traits, ce qui l’aligne aussi sur la conscience d’accès de la théorie de l’espace de travail global. Rien n’est dit de la conscience phénoménale.</p>
+      </article>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="sec-head">
+      <h2>Le recouvrement</h2>
+      <p>La littérature suppose une correspondance terme à terme entre les deux dichotomies. L’analyse conclut que seul l’aspect (a)symétrique est partagé.</p>
+    </div>
+    <div class="overlap">
+      <div class="ov-row"><span class="ov-name">Procédural / déclaratif</span><div class="ov-bar"><span class="ovs s-a shared">(a)symétrique</span></div><span class="ov-pct">100 % partagé</span></div>
+      <div class="ov-row"><span class="ov-name">Implicite / explicite</span><div class="ov-bar"><span class="ovs s-a shared">(a)symétrique</span><span class="ovs s-c">(non) contrôlé</span><span class="ovs s-d">(méta)données</span></div><span class="ov-pct">1/3 partagé</span></div>
+    </div>
+    <p class="note">L’article se demande si ce cas révèle des cœurs encore implicites, par exemple pour structurer des sujets qui se recouvrent, mais juge un seul exemple insuffisant pour en fonder un.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot band">
+  <p>Application d’étude tirée de « From Scientific Controversies to Structured Understandings: Reflective Analysis in Artificial Intelligence, Cognitive Science, and Computing », Paul S. Rosenbloom, à paraître dans <i>MetaScientia</i>. Les placements marqués « déduit » sont des inférences de l’application, pas des affirmations de l’article.</p>
+</footer>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
